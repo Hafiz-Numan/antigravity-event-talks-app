@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="A premium interactive dashboard for tracking, searching, and analyzing Google Cloud BigQuery Release Notes. Stay updated with features, announcements, and issues.">
+    <title>BigQuery Release Notes Explorer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body class="dark-theme">
+    <div class="glow-bg"></div>
+    
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-area">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" fill="url(#grad-cyan)" />
+                    <path d="M2 17L12 22L22 17M2 12L12 17L22 12" stroke="url(#grad-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    <defs>
+                        <linearGradient id="grad-cyan" x1="2" y1="2" x2="22" y2="12" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#00f2fe" />
+                            <stop offset="100%" stop-color="#4facfe" />
+                        </linearGradient>
+                        <linearGradient id="grad-purple" x1="2" y1="12" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#7f00ff" />
+                            <stop offset="100%" stop-color="#e100ff" />
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="logo-text">
+                    <h1>BigQuery</h1>
+                    <span>Release Notes Explorer</span>
+                </div>
+            </div>
+            
+            <div class="theme-toggle" id="themeToggleBtn" title="Toggle Light/Dark Theme">
+                <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- Stats Section -->
+        <section class="stats-section" aria-label="Release Statistics">
+            <div class="stat-card" id="statTotal">
+                <div class="stat-val">0</div>
+                <div class="stat-label">Total Notes</div>
+            </div>
+            <div class="stat-card type-feature" id="statFeatures">
+                <div class="stat-val">0</div>
+                <div class="stat-label">Features</div>
+            </div>
+            <div class="stat-card type-announcement" id="statAnnouncements">
+                <div class="stat-val">0</div>
+                <div class="stat-label">Announcements</div>
+            </div>
+            <div class="stat-card type-issue" id="statIssues">
+                <div class="stat-val">0</div>
+                <div class="stat-label">Issues</div>
+            </div>
+            <div class="stat-card type-deprecation" id="statDeprecations">
+                <div class="stat-val">0</div>
+                <div class="stat-label">Deprecations</div>
+            </div>
+        </section>
+
+        <!-- Search and Filter Section -->
+        <section class="controls-section" aria-label="Controls and Filtering">
+            <div class="search-bar-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search updates, keywords, features..." aria-label="Search release notes">
+                <button class="clear-search-btn" id="clearSearchBtn" style="display: none;" title="Clear search">×</button>
+            </div>
+
+            <div class="filters-row">
+                <div class="filter-group type-filters" id="typeFilters">
+                    <button class="filter-pill active" data-type="all">All Updates</button>
+                    <button class="filter-pill" data-type="feature">Features</button>
+                    <button class="filter-pill" data-type="announcement">Announcements</button>
+                    <button class="filter-pill" data-type="issue">Issues</button>
+                    <button class="filter-pill" data-type="deprecation">Deprecations</button>
+                </div>
+                
+                <div class="sort-wrapper">
+                    <label for="sortOrder">Sort:</label>
+                    <select id="sortOrder" aria-label="Sort Order">
+                        <option value="desc">Newest First</option>
+                        <option value="asc">Oldest First</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Content Area -->
+        <div class="content-layout">
+            <!-- Feed Section -->
+            <section class="feed-section">
+                <div class="loading-state" id="loadingState">
+                    <div class="spinner"></div>
+                    <p>Fetching BigQuery release notes from Google Cloud RSS Feed...</p>
+                </div>
+
+                <div class="error-state" id="errorState" style="display: none;">
+                    <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    <h3>Failed to Load Release Notes</h3>
+                    <p id="errorMessage">Please check your internet connection or try again later.</p>
+                    <button class="btn btn-primary" id="retryBtn">Retry Connection</button>
+                </div>
+
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                    <h3>No Matching Updates Found</h3>
+                    <p>Try refining your search query or choosing a different filter category.</p>
+                </div>
+
+                <div class="timeline" id="notesTimeline" style="display: none;">
+                    <!-- Dynamically generated timeline nodes go here -->
+                </div>
+            </section>
+
+            <!-- Sidebar -->
+            <aside class="sidebar-section">
+                <div class="sidebar-card">
+                    <h3>Quick Links</h3>
+                    <ul class="quick-links-list">
+                        <li>
+                            <a href="https://cloud.google.com/bigquery/docs" target="_blank" rel="noopener">
+                                <span class="link-title">BigQuery Documentation</span>
+                                <span class="link-desc">Official guides and references</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://cloud.google.com/bigquery/pricing" target="_blank" rel="noopener">
+                                <span class="link-title">Pricing Details</span>
+                                <span class="link-desc">Editions, compute, and storage costs</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://cloud.google.com/bigquery/docs/reference/standard-sql/query-syntax" target="_blank" rel="noopener">
+                                <span class="link-title">SQL Reference</span>
+                                <span class="link-desc">Standard SQL grammar & functions</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="sidebar-card live-status-card">
+                    <div class="status-indicator">
+                        <span class="pulse-dot"></span>
+                        <h4>Feed Integration Live</h4>
+                    </div>
+                    <p>Direct feed connection to Google Cloud release notes. Cache duration: 5 minutes.</p>
+                    <button class="btn btn-secondary btn-full" id="refreshBtn">Force Feed Sync</button>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>© 2026 BigQuery Release Notes Explorer. All documentation and release note content are property of Google LLC.</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="/static/script.js"></script>
+</body>
+</html>
